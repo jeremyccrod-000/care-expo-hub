@@ -7,6 +7,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+    html.font-large { font-size: 115%; }
+    html.font-xlarge { font-size: 130%; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
@@ -23,12 +25,23 @@
         <h1 class="text-2xl md:text-3xl font-bold tracking-tight">銀髮與智慧醫療展會資訊站</h1>
         <p class="text-slate-300 text-sm mt-1">即時追蹤國內外輔具、長照、遠距醫療與智慧醫療展覽動態（自動過濾已結束場次）</p>
       </div>
-      <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl px-4 py-3 text-xs space-y-1 self-start md:self-auto">
-        <div class="flex items-center gap-2 text-emerald-300 font-medium">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>資料狀態：已連線</span>
+
+      <div class="flex flex-wrap items-center gap-3 self-start md:self-auto">
+        <!-- 字體大小切換按鍵 -->
+        <div class="inline-flex items-center gap-1 bg-white/10 border border-white/15 rounded-2xl p-1.5 text-xs" role="group" aria-label="字體大小切換">
+          <span class="text-slate-300 px-2">字級</span>
+          <button type="button" data-font="normal" class="font-btn px-2.5 py-1.5 rounded-xl font-semibold bg-sky-500 text-white">A</button>
+          <button type="button" data-font="large" class="font-btn px-2.5 py-1.5 rounded-xl font-semibold text-slate-200 hover:bg-white/10">A+</button>
+          <button type="button" data-font="xlarge" class="font-btn px-2.5 py-1.5 rounded-xl font-semibold text-slate-200 hover:bg-white/10">A++</button>
         </div>
-        <div class="text-slate-300">最後同步：<strong id="last-updated" class="text-white">讀取中...</strong></div>
+
+        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl px-4 py-3 text-xs space-y-1">
+          <div class="flex items-center gap-2 text-emerald-300 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span>資料狀態：已連線</span>
+          </div>
+          <div class="text-slate-300">最後同步：<strong id="last-updated" class="text-white">讀取中...</strong></div>
+        </div>
       </div>
     </div>
   </header>
@@ -135,7 +148,6 @@
   </footer>
 
   <script>
-    // 若未來要串接 Apps Script JSON 網址，填入單引號內即可；留空則直接讀取同目錄 data.json
     const REMOTE_API_URL = '';
 
     let allData = [];
@@ -411,6 +423,32 @@
       calDate = new Date(calDate.getFullYear(), calDate.getMonth() + 1, 1);
       renderCalendar();
     });
+
+    // 字體放大按鍵控制（A / A+ / A++）
+    (() => {
+      const STORAGE_KEY = 'care_expo_font_scale';
+      const btns = document.querySelectorAll('.font-btn');
+
+      function applyFontScale(scale) {
+        document.documentElement.classList.remove('font-large', 'font-xlarge');
+        if (scale === 'large') document.documentElement.classList.add('font-large');
+        if (scale === 'xlarge') document.documentElement.classList.add('font-xlarge');
+
+        btns.forEach(btn => {
+          const active = btn.dataset.font === scale;
+          btn.className = active
+            ? 'font-btn px-2.5 py-1.5 rounded-xl font-semibold bg-sky-500 text-white'
+            : 'font-btn px-2.5 py-1.5 rounded-xl font-semibold text-slate-200 hover:bg-white/10';
+        });
+        try { localStorage.setItem(STORAGE_KEY, scale); } catch (_e) {}
+      }
+
+      btns.forEach(btn => btn.addEventListener('click', () => applyFontScale(btn.dataset.font)));
+
+      let saved = 'normal';
+      try { saved = localStorage.getItem(STORAGE_KEY) || 'normal'; } catch (_e) {}
+      applyFontScale(saved);
+    })();
 
     loadData();
   </script>
